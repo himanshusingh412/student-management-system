@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api.js';
 import MarkForm from './MarkForm.jsx';
+import PasswordForm from './PasswordForm.jsx';
 import Record from './Record.jsx';
 
 export default function StudentPage({ id }) {
@@ -30,6 +31,11 @@ export default function StudentPage({ id }) {
         <>
           <Record record={record} onDeleteMark={handleDeleteMark} />
           <MarkForm studentId={id} onSaved={load} />
+          <PasswordForm
+            title="Set login password for this student"
+            onSubmit={({ newPassword }) =>
+              api(`/students/${id}/password`, { method: 'PUT', body: { password: newPassword } })}
+          />
         </>
       )}
     </>
