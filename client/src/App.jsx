@@ -3,6 +3,7 @@ import { clearToken, getToken, setToken } from './api.js';
 import Attendance from './Attendance.jsx';
 import Layout from './Layout.jsx';
 import Login from './Login.jsx';
+import StudentPage from './StudentPage.jsx';
 import Students from './Students.jsx';
 import { useHash } from './useHash.js';
 
@@ -29,9 +30,14 @@ export default function App() {
 
   if (!loggedIn) return <Login onLogin={handleLogin} />;
 
+  const [page, id] = path.split('/');
+  let content = <Students />;
+  if (page === 'attendance') content = <Attendance />;
+  if (page === 'students' && id) content = <StudentPage key={id} id={id} />;
+
   return (
     <Layout links={ADMIN_LINKS} path={path} onLogout={handleLogout}>
-      {path === 'attendance' ? <Attendance /> : <Students />}
+      {content}
     </Layout>
   );
 }

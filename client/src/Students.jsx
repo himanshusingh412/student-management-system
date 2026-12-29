@@ -120,7 +120,7 @@ export default function Students() {
                   {result.students.map((student) => (
                     <tr key={student._id}>
                       <td>{student.rollNo}</td>
-                      <td>{student.name}</td>
+                      <td><a href={`#/students/${student._id}`}>{student.name}</a></td>
                       <td>{student.email}</td>
                       <td>{student.branch}</td>
                       <td className="number">{student.semester}</td>
