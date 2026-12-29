@@ -1,5 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import jwt from 'jsonwebtoken';
+import { verifyPassword } from './password.js';
+import { Student } from './student.model.js';
 
 // Hash both sides so the compared buffers always have the same length
 function safeEqual(a, b) {
@@ -8,15 +10,23 @@ function safeEqual(a, b) {
 }
 
 export function createAuth(config) {
-  function login(req, res) {
+  const signToken = (sub, role) => jwt.sign({ sub, role }, config.jwtSecret, { expiresIn: '8h' });
+
+  async function login(req, res) {
     const { username, password } = req.body ?? {};
     const validUser = safeEqual(username, config.adminUsername);
     const validPassword = safeEqual(password, config.adminPassword);
-    if (!validUser || !validPassword) {
-      return res.status(401).json({ message: 'Wrong username or password' });
+    if (validUser && validPassword) {
+      return res.json({ token: signToken(config.adminUsername, 'admin'), role: 'admin' });
     }
-    const token = jwt.sign({ sub: config.adminUsername, role: 'admin' }, config.jwtSecret, { expiresIn: '8h' });
-    res.json({ token, role: 'admin' });
+
+    // Students log in with their roll number
+    const rollNo = String(username).trim().toUpperCase();
+    const student = await Student.findOne({ rollNo }).select('+passwordHash');
+    if (await verifyPassword(password, student?.passwordHash)) {
+      return res.json({ token: signToken(student.id, 'student'), role: 'student' });
+    }
+    res.status(401).json({ message: 'Wrong username or password' });
   }
 
   // Usage: requireRole('admin') or requireRole('admin', 'student')
