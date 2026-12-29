@@ -41,7 +41,7 @@ button.danger { border-color: var(--danger); color: var(--danger); }
 .stats dd.muted { font-size: .85rem; font-weight: 400; color: var(--muted); }
 
 .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
-.toolbar label:first-child { flex: 1 1 16rem; }
+.toolbar label:has([type=search]) { flex: 1 1 16rem; }
 .notice { min-height: 1.5rem; margin: .75rem 0; color: var(--accent); }
 .error { margin: 0; color: var(--danger); }
 

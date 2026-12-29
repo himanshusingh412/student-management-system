@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { clearToken, getToken, setToken } from './api.js';
+import Attendance from './Attendance.jsx';
 import Layout from './Layout.jsx';
 import Login from './Login.jsx';
 import Students from './Students.jsx';
 import { useHash } from './useHash.js';
 
-const ADMIN_LINKS = [['students', 'Students']];
+const ADMIN_LINKS = [['students', 'Students'], ['attendance', 'Attendance']];
 
 export default function App() {
   const path = useHash() || 'students';
@@ -30,7 +31,7 @@ export default function App() {
 
   return (
     <Layout links={ADMIN_LINKS} path={path} onLogout={handleLogout}>
-      <Students />
+      {path === 'attendance' ? <Attendance /> : <Students />}
     </Layout>
   );
 }
