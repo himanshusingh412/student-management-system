@@ -96,3 +96,9 @@ a { color: var(--accent); }
 .notice-item .text { margin-top: .5rem; max-width: 70ch; white-space: pre-line; overflow-wrap: anywhere; }
 .notice-item button { margin-top: .75rem; }
 form.panel { margin: 0 0 1rem; }
+
+@media print {
+  header nav, button, .panel, main > p:has(a) { display: none; }
+  main { padding: 0; }
+}
+.print { margin-bottom: 1.25rem; }

@@ -15,6 +15,7 @@ export default function Record({ record, onDeleteMark }) {
   return (
     <>
       <h2>{student.name}</h2>
+      <button className="print" onClick={() => window.print()}>Print record</button>
       <dl className="details">
         {details.map(([label, value]) => (
           <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
