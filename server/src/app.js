@@ -2,6 +2,7 @@ import path from 'node:path';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import mongoose from 'mongoose';
+import attendanceRoutes from './attendance.routes.js';
 import { createAuth } from './auth.js';
 import studentRoutes from './student.routes.js';
 
@@ -28,6 +29,7 @@ export function createApp(config) {
   });
   app.post('/api/login', loginLimiter, login);
   app.use('/api/students', requireAuth, studentRoutes);
+  app.use('/api/attendance', requireAuth, attendanceRoutes);
   app.use('/api', (req, res) => res.status(404).json({ message: 'Route not found' }));
 
   // In production, Express also serves the built React app
