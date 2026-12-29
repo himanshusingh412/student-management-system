@@ -15,6 +15,7 @@ const studentSchema = new mongoose.Schema(
     },
     branch: { type: String, required: true, enum: BRANCHES },
     semester: { type: Number, required: true, min: 1, max: 8 },
+    passwordHash: { type: String, select: false }, // never returned by normal queries
     cgpa: { type: Number, min: 0, max: 10, default: null },
   },
   { timestamps: true }

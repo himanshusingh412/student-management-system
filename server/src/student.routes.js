@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { Attendance } from './attendance.model.js';
 import { toCsv } from './csv.js';
 import { Mark } from './mark.model.js';
+import { hashPassword, isValidPassword, MIN_PASSWORD_LENGTH } from './password.js';
 import { getRecord } from './record.js';
 import { Student } from './student.model.js';
 
@@ -83,6 +84,17 @@ router.put('/:id', async (req, res) => {
   if (!student) return res.status(404).json({ message: 'Student not found' });
   student.set(pickFields(req.body));
   res.json(await student.save());
+});
+
+router.put('/:id/password', async (req, res) => {
+  const { password } = req.body ?? {};
+  if (!isValidPassword(password)) {
+    return res.status(400).json({ message: `Use at least ${MIN_PASSWORD_LENGTH} characters` });
+  }
+  const passwordHash = await hashPassword(password);
+  const student = await Student.findByIdAndUpdate(req.params.id, { passwordHash });
+  if (!student) return res.status(404).json({ message: 'Student not found' });
+  res.json({ message: 'Password saved' });
 });
 
 router.delete('/:id', async (req, res) => {
