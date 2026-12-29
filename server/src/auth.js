@@ -15,20 +15,24 @@ export function createAuth(config) {
     if (!validUser || !validPassword) {
       return res.status(401).json({ message: 'Wrong username or password' });
     }
-    const token = jwt.sign({ sub: config.adminUsername }, config.jwtSecret, { expiresIn: '8h' });
-    res.json({ token });
+    const token = jwt.sign({ sub: config.adminUsername, role: 'admin' }, config.jwtSecret, { expiresIn: '8h' });
+    res.json({ token, role: 'admin' });
   }
 
-  function requireAuth(req, res, next) {
+  // Usage: requireRole('admin') or requireRole('admin', 'student')
+  const requireRole = (...roles) => (req, res, next) => {
     const [scheme, token] = (req.headers.authorization ?? '').split(' ');
     try {
       if (scheme !== 'Bearer') throw new Error('No token');
-      jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] });
-      next();
+      req.user = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] });
     } catch {
-      res.status(401).json({ message: 'Please log in again' });
+      return res.status(401).json({ message: 'Please log in again' });
     }
-  }
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({ message: 'You do not have access to this' });
+    }
+    next();
+  };
 
-  return { login, requireAuth };
+  return { login, requireRole };
 }

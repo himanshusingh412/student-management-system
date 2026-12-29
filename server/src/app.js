@@ -11,7 +11,7 @@ const CLIENT_DIR = path.join(import.meta.dirname, '../../client/dist');
 
 export function createApp(config) {
   const app = express();
-  const { login, requireAuth } = createAuth(config);
+  const { login, requireRole } = createAuth(config);
 
   // Render puts one proxy in front of the app; needed for correct client IPs
   app.set('trust proxy', 1);
@@ -29,9 +29,9 @@ export function createApp(config) {
     message: { message: 'Too many attempts. Try again in 15 minutes.' },
   });
   app.post('/api/login', loginLimiter, login);
-  app.use('/api/students', requireAuth, studentRoutes);
-  app.use('/api/attendance', requireAuth, attendanceRoutes);
-  app.use('/api/marks', requireAuth, markRoutes);
+  app.use('/api/students', requireRole('admin'), studentRoutes);
+  app.use('/api/attendance', requireRole('admin'), attendanceRoutes);
+  app.use('/api/marks', requireRole('admin'), markRoutes);
   app.use('/api', (req, res) => res.status(404).json({ message: 'Route not found' }));
 
   // In production, Express also serves the built React app
