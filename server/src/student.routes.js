@@ -16,18 +16,20 @@ function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-router.get('/', async (req, res) => {
-  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+// Only accept plain strings, so query objects cannot reach MongoDB
+function buildFilter({ branch, search }) {
   const filter = {};
-
-  // Only accept plain strings, so query objects cannot reach MongoDB
-  if (typeof req.query.branch === 'string' && req.query.branch) {
-    filter.branch = req.query.branch;
-  }
-  if (typeof req.query.search === 'string' && req.query.search.trim()) {
-    const pattern = new RegExp(escapeRegex(req.query.search.trim()), 'i');
+  if (typeof branch === 'string' && branch) filter.branch = branch;
+  if (typeof search === 'string' && search.trim()) {
+    const pattern = new RegExp(escapeRegex(search.trim()), 'i');
     filter.$or = [{ name: pattern }, { rollNo: pattern }, { email: pattern }];
   }
+  return filter;
+}
+
+router.get('/', async (req, res) => {
+  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+  const filter = buildFilter(req.query);
 
   const [students, total] = await Promise.all([
     Student.find(filter).sort({ rollNo: 1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE),
