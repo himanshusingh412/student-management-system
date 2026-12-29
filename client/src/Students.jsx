@@ -6,6 +6,7 @@ export default function Students() {
   const [search, setSearch] = useState('');
   const [branch, setBranch] = useState('');
   const [semester, setSemester] = useState('');
+  const [sort, setSort] = useState('rollNo');
   const [page, setPage] = useState(1);
   const [result, setResult] = useState(null);
   const [stats, setStats] = useState([]);
@@ -16,7 +17,7 @@ export default function Students() {
 
   const load = useCallback(async (isCurrent = () => true) => {
     try {
-      const query = new URLSearchParams({ search, branch, semester, page });
+      const query = new URLSearchParams({ search, branch, semester, sort, page });
       const [list, branchStats] = await Promise.all([
         api(`/students?${query}`),
         api('/students/stats'),
@@ -30,7 +31,7 @@ export default function Students() {
     } catch (err) {
       if (isCurrent()) setError(err.message);
     }
-  }, [search, branch, semester, page]);
+  }, [search, branch, semester, sort, page]);
 
   // Wait for a pause in typing, and ignore replies to older searches
   useEffect(() => {
@@ -102,6 +103,14 @@ export default function Students() {
             <select value={semester} onChange={(e) => { setSemester(e.target.value); setPage(1); }}>
               <option value="">All</option>
               {[1, 2, 3, 4, 5, 6, 7, 8].map((number) => <option key={number}>{number}</option>)}
+            </select>
+          </label>
+          <label>
+            Sort by
+            <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }}>
+              <option value="rollNo">Roll number</option>
+              <option value="name">Name</option>
+              <option value="cgpa">Highest CGPA</option>
             </select>
           </label>
           <button className="primary" onClick={() => setEditing({})}>Add student</button>
