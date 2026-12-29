@@ -12,17 +12,41 @@ export default function Attendance() {
   const [branch, setBranch] = useState('CSE');
   const [students, setStudents] = useState(null);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let current = true;
     setStudents(null);
     setError('');
+    setNotice('');
     if (!date) return undefined;
     api(`/attendance?${new URLSearchParams({ date, branch })}`)
       .then((list) => current && setStudents(list))
       .catch((err) => current && setError(err.message));
     return () => { current = false; };
   }, [date, branch]);
+
+  function mark(matches, status) {
+    setNotice('');
+    setStudents((list) => list.map((s) => (matches(s) ? { ...s, status } : s)));
+  }
+
+  async function handleSave() {
+    const records = students
+      .filter((s) => s.status)
+      .map((s) => ({ student: s._id, status: s.status }));
+    setBusy(true);
+    setError('');
+    try {
+      const { saved } = await api('/attendance', { method: 'PUT', body: { date, records } });
+      setNotice(`Attendance saved for ${saved} ${saved === 1 ? 'student' : 'students'}`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <>
@@ -38,7 +62,11 @@ export default function Attendance() {
             {BRANCHES.map((name) => <option key={name}>{name}</option>)}
           </select>
         </label>
+        <button className="primary" disabled={busy || !students?.some((s) => s.status)} onClick={handleSave}>
+          {busy ? 'Saving...' : 'Save attendance'}
+        </button>
       </div>
+      <p className="notice" role="status">{notice}</p>
       {error && <p className="error" role="alert">{error}</p>}
       {students?.length === 0 && <p>No students in this branch yet.</p>}
       {students?.length > 0 && (
@@ -52,7 +80,22 @@ export default function Attendance() {
                 <tr key={student._id}>
                   <td>{student.rollNo}</td>
                   <td>{student.name}</td>
-                  <td>{student.status ?? 'Not marked'}</td>
+                  <td>
+                    <fieldset className="choice">
+                      <legend className="hidden">Attendance for {student.name}</legend>
+                      {['present', 'absent'].map((status) => (
+                        <label key={status}>
+                          <input
+                            type="radio"
+                            name={student._id}
+                            checked={student.status === status}
+                            onChange={() => mark((s) => s._id === student._id, status)}
+                          />
+                          {status === 'present' ? 'Present' : 'Absent'}
+                        </label>
+                      ))}
+                    </fieldset>
+                  </td>
                 </tr>
               ))}
             </tbody>
