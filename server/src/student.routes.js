@@ -18,8 +18,9 @@ function escapeRegex(text) {
 }
 
 // Only accept plain strings, so query objects cannot reach MongoDB
-function buildFilter({ branch, search }) {
+function buildFilter({ branch, semester, search }) {
   const filter = {};
+  if (/^[1-8]$/.test(semester)) filter.semester = Number(semester);
   if (typeof branch === 'string' && branch) filter.branch = branch;
   if (typeof search === 'string' && search.trim()) {
     const pattern = new RegExp(escapeRegex(search.trim()), 'i');

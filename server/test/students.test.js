@@ -46,6 +46,8 @@ test('searches, filters and paginates', async () => {
   assert.equal(second.total, 12);
   assert.equal(second.students.length, 2);
   assert.equal((await api('/students?branch=IT')).data.total, 3);
+  assert.equal((await api('/students?semester=3')).data.total, 12);
+  assert.equal((await api('/students?semester=4')).data.total, 0);
   assert.equal((await api('/students?search=r105')).data.total, 1);
   // Regex characters are treated as plain text
   assert.equal((await api('/students?search=.*')).data.total, 0);
