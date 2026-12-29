@@ -1,6 +1,6 @@
-// Shows one student's profile and attendance. Used by the admin and by students.
+// Shows one student's profile, attendance and marks. Used by the admin and by students.
 export default function Record({ record }) {
-  const { student, attendance } = record;
+  const { student, attendance, marks } = record;
   const details = [
     ['Roll number', student.rollNo],
     ['Email', student.email],
@@ -20,6 +20,25 @@ export default function Record({ record }) {
           <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
         ))}
       </dl>
+      <h3>Marks</h3>
+      {marks.length === 0 ? <p>No marks yet.</p> : (
+        <div className="table-wrap" tabIndex="0" role="region" aria-label="Marks">
+          <table>
+            <thead>
+              <tr><th>Subject</th><th>Exam</th><th className="number">Score</th></tr>
+            </thead>
+            <tbody>
+              {marks.map((mark) => (
+                <tr key={mark._id}>
+                  <td>{mark.subject}</td>
+                  <td>{mark.exam}</td>
+                  <td className="number">{mark.score} / {mark.maxScore}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </>
   );
 }
