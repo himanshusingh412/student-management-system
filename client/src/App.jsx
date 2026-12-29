@@ -1,26 +1,38 @@
 import { useEffect, useState } from 'react';
-import { clearToken, getToken, setToken } from './api.js';
+import { clearSession, getSession, saveSession } from './api.js';
 import Attendance from './Attendance.jsx';
 import Layout from './Layout.jsx';
 import Login from './Login.jsx';
+import MyRecord from './MyRecord.jsx';
 import StudentPage from './StudentPage.jsx';
 import Students from './Students.jsx';
 import { useHash } from './useHash.js';
 
-const ADMIN_LINKS = [['students', 'Students'], ['attendance', 'Attendance']];
+const LINKS = {
+  admin: [['students', 'Students'], ['attendance', 'Attendance']],
+  student: [['record', 'My record']],
+};
+
+function getPage(role, page, id) {
+  if (role === 'student') return <MyRecord />;
+  if (page === 'attendance') return <Attendance />;
+  if (page === 'students' && id) return <StudentPage key={id} id={id} />;
+  return <Students />;
+}
 
 export default function App() {
-  const path = useHash() || 'students';
-  const [loggedIn, setLoggedIn] = useState(Boolean(getToken()));
+  const [session, setSession] = useState(getSession);
+  const hash = useHash();
 
-  function handleLogin(token) {
-    setToken(token);
-    setLoggedIn(true);
+  function handleLogin(newSession) {
+    saveSession(newSession);
+    setSession(newSession);
   }
 
   function handleLogout() {
-    clearToken();
-    setLoggedIn(false);
+    clearSession();
+    setSession(null);
+    window.location.hash = '';
   }
 
   useEffect(() => {
@@ -28,16 +40,14 @@ export default function App() {
     return () => window.removeEventListener('session-expired', handleLogout);
   }, []);
 
-  if (!loggedIn) return <Login onLogin={handleLogin} />;
+  if (!session) return <Login onLogin={handleLogin} />;
 
+  const links = LINKS[session.role];
+  const path = hash || links[0][0];
   const [page, id] = path.split('/');
-  let content = <Students />;
-  if (page === 'attendance') content = <Attendance />;
-  if (page === 'students' && id) content = <StudentPage key={id} id={id} />;
-
   return (
-    <Layout links={ADMIN_LINKS} path={path} onLogout={handleLogout}>
-      {content}
+    <Layout links={links} path={path} onLogout={handleLogout}>
+      {getPage(session.role, page, id)}
     </Layout>
   );
 }

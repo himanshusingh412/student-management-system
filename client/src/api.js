@@ -1,8 +1,10 @@
-const TOKEN_KEY = 'sms-token';
+const SESSION_KEY = 'sms-session';
 
-export const getToken = () => sessionStorage.getItem(TOKEN_KEY);
-export const setToken = (token) => sessionStorage.setItem(TOKEN_KEY, token);
-export const clearToken = () => sessionStorage.removeItem(TOKEN_KEY);
+// The session is { token, role }. The server checks the role again on every request.
+export const getSession = () => JSON.parse(sessionStorage.getItem(SESSION_KEY));
+export const saveSession = (session) => sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+export const clearSession = () => sessionStorage.removeItem(SESSION_KEY);
+const getToken = () => getSession()?.token;
 
 export async function api(path, { method = 'GET', body } = {}) {
   const token = getToken();

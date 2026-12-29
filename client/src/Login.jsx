@@ -11,8 +11,7 @@ export default function Login({ onLogin }) {
     setBusy(true);
     setError('');
     try {
-      const { token } = await api('/login', { method: 'POST', body });
-      onLogin(token);
+      onLogin(await api('/login', { method: 'POST', body }));
     } catch (err) {
       setError(err.message);
       setBusy(false);
@@ -24,7 +23,7 @@ export default function Login({ onLogin }) {
       <h1>Student Management System</h1>
       <form onSubmit={handleSubmit}>
         <label>
-          Username
+          Username or roll number
           <input name="username" autoComplete="username" required />
         </label>
         <label>
