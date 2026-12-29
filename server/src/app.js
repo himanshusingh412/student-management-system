@@ -6,6 +6,7 @@ import attendanceRoutes from './attendance.routes.js';
 import { createAuth } from './auth.js';
 import markRoutes from './mark.routes.js';
 import meRoutes from './me.routes.js';
+import { createNoticeRoutes } from './notice.routes.js';
 import studentRoutes from './student.routes.js';
 
 const CLIENT_DIR = path.join(import.meta.dirname, '../../client/dist');
@@ -34,6 +35,7 @@ export function createApp(config) {
   app.use('/api/attendance', requireRole('admin'), attendanceRoutes);
   app.use('/api/marks', requireRole('admin'), markRoutes);
   app.use('/api/me', requireRole('student'), meRoutes);
+  app.use('/api/notices', createNoticeRoutes(requireRole));
   app.use('/api', (req, res) => res.status(404).json({ message: 'Route not found' }));
 
   // In production, Express also serves the built React app
