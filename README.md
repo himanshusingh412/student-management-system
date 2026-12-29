@@ -54,7 +54,7 @@ Open http://localhost:5001 and log in with `admin` / `admin123`. That login is o
 npm test
 ```
 
-The tests use a separate `sms_test` database and delete it afterwards.
+The tests use separate databases named `sms_test_*` and delete them afterwards.
 
 ## API
 

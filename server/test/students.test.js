@@ -1,49 +1,18 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
-import mongoose from 'mongoose';
-import { createApp } from '../src/app.js';
 import { Student } from '../src/student.model.js';
+import { sample, startServer } from '../support/server.js';
 
-const MONGO_URI = process.env.TEST_MONGO_URI || 'mongodb://127.0.0.1:27017/sms_test';
-const config = { jwtSecret: 'test-secret', adminUsername: 'admin', adminPassword: 'test-password' };
-const sample = { rollNo: 'cse101', name: 'Aarav', email: 'aarav@example.com', branch: 'CSE', semester: 3, cgpa: 8.5 };
+let api, login, stop;
 
-let server;
-let base;
-let token;
-
-async function api(path, { method = 'GET', body, auth = true } = {}) {
-  const res = await fetch(base + path, {
-    method,
-    headers: { 'Content-Type': 'application/json', ...(auth && { Authorization: `Bearer ${token}` }) },
-    body: body && JSON.stringify(body),
-  });
-  return { status: res.status, data: await res.json() };
-}
-
-before(async () => {
-  await mongoose.connect(MONGO_URI);
-  await Student.init();
-  await new Promise((resolve) => {
-    server = createApp(config).listen(0, resolve);
-  });
-  base = `http://127.0.0.1:${server.address().port}/api`;
-  const res = await api('/login', { method: 'POST', auth: false, body: { username: 'admin', password: 'test-password' } });
-  token = res.data.token;
-});
-
+before(async () => ({ api, login, stop } = await startServer('students')));
 beforeEach(() => Student.deleteMany({}));
-
-after(async () => {
-  await mongoose.connection.dropDatabase();
-  await mongoose.disconnect();
-  server.close();
-});
+after(() => stop());
 
 test('rejects a wrong password and a missing token', async () => {
-  const login = await api('/login', { method: 'POST', auth: false, body: { username: 'admin', password: 'nope' } });
-  assert.equal(login.status, 401);
-  assert.equal((await api('/students', { auth: false })).status, 401);
+  const wrong = await login('admin', 'nope');
+  assert.equal(wrong.status, 401);
+  assert.equal((await api('/students', { token: null })).status, 401);
 });
 
 test('creates, reads, updates and deletes a student', async () => {
