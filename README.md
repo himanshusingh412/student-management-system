@@ -3,17 +3,26 @@
 A MERN app for keeping student records. Covers FSD Workshop-I experiment 12 and the final MERN project (assignment 5).
 
 - **Live link:** _not deployed yet_
-- **Repository:** _add the link here_
+- **Repository:** https://github.com/himanshusingh412/student-management-system
 
 ![Dashboard](docs/dashboard.png)
 
 ## Features
 
-- Admin login with an 8-hour session and a limit on failed attempts
+- Separate logins for the admin and for students, with a limit on failed attempts
 - Add, edit and delete students
-- Search by name, roll number or email, and filter by branch
+- Search, filter by branch or semester, sort, and export the list as CSV
+- Daily attendance register for each branch
+- Marks for PA1, PA2 and End Term
+- A page for each student with attendance percentage and marks, ready to print
+- Notices from the admin to all students
 - Student count and average CGPA for each branch
-- Input checks on the server, including unique roll numbers
+- Students can only see their own record, and can change their password
+- Dark mode and a layout that works on phones
+
+| Student page | Attendance |
+|---|---|
+| ![Student page](docs/student.png) | ![Attendance](docs/attendance.png) |
 
 ## Technology
 
@@ -37,6 +46,10 @@ npm start
 ```
 
 Open http://localhost:5001.
+
+Log in with the admin username and password from `server/.env`. To start with sample data, run `npm run seed` while the database is empty.
+
+Students log in with their roll number, after the admin sets a password on their page.
 
 While changing the frontend, run `npm run dev --prefix server` and `npm run dev --prefix client` in two terminals and open http://localhost:5173.
 
