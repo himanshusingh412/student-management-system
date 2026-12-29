@@ -29,3 +29,13 @@ test('rejects short, wrong and missing passwords', async () => {
   await Student.create({ ...sample, rollNo: 'cse102' });
   assert.equal((await login('CSE102', undefined)).status, 401);
 });
+
+test('students can change their password', async () => {
+  const change = (currentPassword, newPassword) =>
+    api('/me/password', { method: 'PUT', token, body: { currentPassword, newPassword } });
+  assert.equal((await change('wrong-pass', 'new-password')).status, 400);
+  assert.equal((await change('student-pass', 'short')).status, 400);
+  assert.equal((await change('student-pass', 'new-password')).status, 200);
+  assert.equal((await login('CSE101', 'student-pass')).status, 401);
+  assert.equal((await login('CSE101', 'new-password')).status, 200);
+});
