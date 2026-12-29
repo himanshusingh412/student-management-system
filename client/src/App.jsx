@@ -4,16 +4,18 @@ import Attendance from './Attendance.jsx';
 import Layout from './Layout.jsx';
 import Login from './Login.jsx';
 import MyRecord from './MyRecord.jsx';
+import Notices from './Notices.jsx';
 import StudentPage from './StudentPage.jsx';
 import Students from './Students.jsx';
 import { useHash } from './useHash.js';
 
 const LINKS = {
-  admin: [['students', 'Students'], ['attendance', 'Attendance']],
-  student: [['record', 'My record']],
+  admin: [['students', 'Students'], ['attendance', 'Attendance'], ['notices', 'Notices']],
+  student: [['record', 'My record'], ['notices', 'Notices']],
 };
 
 function getPage(role, page, id) {
+  if (page === 'notices') return <Notices role={role} />;
   if (role === 'student') return <MyRecord />;
   if (page === 'attendance') return <Attendance />;
   if (page === 'students' && id) return <StudentPage key={id} id={id} />;

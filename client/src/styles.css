@@ -71,3 +71,8 @@ a { color: var(--accent); }
 
 .panel { margin-top: 2rem; padding: 1.25rem; background: var(--surface); border-radius: 8px; }
 .fit { justify-self: start; }
+
+.muted { color: var(--muted); }
+.notice-item { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.notice-item p { margin: 0; }
+.notice-item .text { margin-top: .5rem; max-width: 70ch; white-space: pre-line; overflow-wrap: anywhere; }
