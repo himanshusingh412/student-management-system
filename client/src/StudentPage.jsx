@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api.js';
+import MarkForm from './MarkForm.jsx';
 import Record from './Record.jsx';
 
 export default function StudentPage({ id }) {
@@ -15,7 +16,12 @@ export default function StudentPage({ id }) {
     <>
       <p><a href="#/students">Back to students</a></p>
       {error && <p className="error" role="alert">{error}</p>}
-      {record && <Record record={record} />}
+      {record && (
+        <>
+          <Record record={record} />
+          <MarkForm studentId={id} onSaved={load} />
+        </>
+      )}
     </>
   );
 }
