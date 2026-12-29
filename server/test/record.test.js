@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { Attendance } from '../src/attendance.model.js';
+import { Mark } from '../src/mark.model.js';
 import { Student } from '../src/student.model.js';
 import { sample, startServer } from '../support/server.js';
 
@@ -34,4 +35,11 @@ test('returns attendance and marks in the record', async () => {
 
   assert.equal((await api(`/marks/${data.marks[0]._id}`, { method: 'DELETE' })).status, 200);
   assert.equal((await api(`/students/${student}/record`)).data.marks.length, 0);
+});
+
+test('deleting a student removes their attendance and marks', async () => {
+  await addMark();
+  await api(`/students/${student}`, { method: 'DELETE' });
+  assert.equal(await Attendance.countDocuments(), 0);
+  assert.equal(await Mark.countDocuments(), 0);
 });

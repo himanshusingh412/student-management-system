@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { Attendance } from './attendance.model.js';
+import { Mark } from './mark.model.js';
 import { getRecord } from './record.js';
 import { Student } from './student.model.js';
 
@@ -69,6 +71,10 @@ router.put('/:id', async (req, res) => {
 router.delete('/:id', async (req, res) => {
   const student = await Student.findByIdAndDelete(req.params.id);
   if (!student) return res.status(404).json({ message: 'Student not found' });
+  await Promise.all([
+    Attendance.deleteMany({ student: student._id }),
+    Mark.deleteMany({ student: student._id }),
+  ]);
   res.json({ message: 'Student deleted' });
 });
 
