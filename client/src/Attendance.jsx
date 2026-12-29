@@ -62,6 +62,9 @@ export default function Attendance() {
             {BRANCHES.map((name) => <option key={name}>{name}</option>)}
           </select>
         </label>
+        <button disabled={!students?.length} onClick={() => mark((s) => !s.status, 'present')}>
+          Mark the rest present
+        </button>
         <button className="primary" disabled={busy || !students?.some((s) => s.status)} onClick={handleSave}>
           {busy ? 'Saving...' : 'Save attendance'}
         </button>
