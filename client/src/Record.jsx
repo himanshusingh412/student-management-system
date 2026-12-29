@@ -1,5 +1,5 @@
 // Shows one student's profile, attendance and marks. Used by the admin and by students.
-export default function Record({ record }) {
+export default function Record({ record, onDeleteMark }) {
   const { student, attendance, marks } = record;
   const details = [
     ['Roll number', student.rollNo],
@@ -25,7 +25,7 @@ export default function Record({ record }) {
         <div className="table-wrap" tabIndex="0" role="region" aria-label="Marks">
           <table>
             <thead>
-              <tr><th>Subject</th><th>Exam</th><th className="number">Score</th></tr>
+              <tr><th>Subject</th><th>Exam</th><th className="number">Score</th>{onDeleteMark && <th>Actions</th>}</tr>
             </thead>
             <tbody>
               {marks.map((mark) => (
@@ -33,6 +33,13 @@ export default function Record({ record }) {
                   <td>{mark.subject}</td>
                   <td>{mark.exam}</td>
                   <td className="number">{mark.score} / {mark.maxScore}</td>
+                  {onDeleteMark && (
+                    <td>
+                      <button aria-label={`Delete ${mark.subject} ${mark.exam} marks`} onClick={() => onDeleteMark(mark)}>
+                        Delete
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
