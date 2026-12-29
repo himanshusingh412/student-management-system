@@ -44,7 +44,10 @@ export function createApp(config) {
     }
     if (err.name === 'CastError') return res.status(400).json({ message: 'Invalid student ID' });
     if (err.code === 11000) {
-      return res.status(409).json({ message: 'A student with this roll number already exists' });
+      const message = err.keyPattern?.rollNo
+        ? 'A student with this roll number already exists'
+        : 'Marks for this subject and exam already exist';
+      return res.status(409).json({ message });
     }
     if (err.type === 'entity.parse.failed') {
       return res.status(400).json({ message: 'Invalid JSON body' });
