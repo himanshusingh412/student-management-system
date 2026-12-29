@@ -71,18 +71,30 @@ The tests use separate databases named `sms_test_*` and delete them afterwards.
 
 ## API
 
-Every `/api/students` route needs an `Authorization: Bearer <token>` header.
+All routes except login and health need an `Authorization: Bearer <token>` header.
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/api/login` | Get a token |
-| GET | `/api/students?search=&branch=&page=` | List students, 10 per page |
-| GET | `/api/students/stats` | Count and average CGPA by branch |
-| GET | `/api/students/:id` | Get one student |
-| POST | `/api/students` | Add a student |
-| PUT | `/api/students/:id` | Update a student |
-| DELETE | `/api/students/:id` | Delete a student |
-| GET | `/api/health` | Server and database status |
+| Method | Endpoint | Who | Purpose |
+|---|---|---|---|
+| POST | `/api/login` | Everyone | Get a token |
+| GET | `/api/health` | Everyone | Server and database status |
+| GET | `/api/students?search=&branch=&semester=&sort=&page=` | Admin | List students, 10 per page |
+| GET | `/api/students/stats` | Admin | Count and average CGPA by branch |
+| GET | `/api/students/export` | Admin | Download the list as CSV |
+| GET | `/api/students/:id` | Admin | Get one student |
+| GET | `/api/students/:id/record` | Admin | Profile, attendance and marks |
+| POST | `/api/students` | Admin | Add a student |
+| PUT | `/api/students/:id` | Admin | Update a student |
+| PUT | `/api/students/:id/password` | Admin | Set a student's password |
+| DELETE | `/api/students/:id` | Admin | Delete a student and their records |
+| GET | `/api/attendance?date=&branch=` | Admin | Read the register |
+| PUT | `/api/attendance` | Admin | Save the register |
+| POST | `/api/marks` | Admin | Add marks |
+| DELETE | `/api/marks/:id` | Admin | Delete marks |
+| GET | `/api/me` | Student | Own record |
+| PUT | `/api/me/password` | Student | Change own password |
+| GET | `/api/notices` | Admin, student | Read notices |
+| POST | `/api/notices` | Admin | Post a notice |
+| DELETE | `/api/notices/:id` | Admin | Delete a notice |
 
 ## Deploy
 
