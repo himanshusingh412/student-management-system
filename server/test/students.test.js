@@ -55,3 +55,11 @@ test('reports count and average CGPA per branch', async () => {
   await Student.create([sample, { ...sample, rollNo: 'cse102', cgpa: 7.5 }]);
   assert.deepEqual((await api('/students/stats')).data, [{ branch: 'CSE', count: 2, averageCgpa: 8 }]);
 });
+
+test('exports the filtered students as CSV', async () => {
+  await Student.create([sample, { ...sample, rollNo: 'it1', branch: 'IT' }]);
+  const { data, headers } = await api('/students/export?branch=IT');
+  assert.match(headers.get('content-type'), /text\/csv/);
+  assert.equal(data.trim().split('\r\n').length, 2);
+  assert.match(data, /"IT1"/);
+});

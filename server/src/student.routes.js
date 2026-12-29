@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { Attendance } from './attendance.model.js';
+import { toCsv } from './csv.js';
 import { Mark } from './mark.model.js';
 import { getRecord } from './record.js';
 import { Student } from './student.model.js';
@@ -45,6 +46,13 @@ router.get('/stats', async (req, res) => {
     { $project: { _id: 0, branch: '$_id', count: 1, averageCgpa: { $round: ['$averageCgpa', 2] } } },
   ]);
   res.json(branches);
+});
+
+router.get('/export', async (req, res) => {
+  const students = await Student.find(buildFilter(req.query)).sort({ rollNo: 1 }).lean();
+  const rows = students.map((s) => [s.rollNo, s.name, s.email, s.branch, s.semester, s.cgpa]);
+  res.attachment('students.csv');
+  res.send(toCsv(['Roll number', 'Name', 'Email', 'Branch', 'Semester', 'CGPA'], rows));
 });
 
 router.get('/:id', async (req, res) => {
