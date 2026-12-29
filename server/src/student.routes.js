@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { getRecord } from './record.js';
 import { Student } from './student.model.js';
 
 const PAGE_SIZE = 10;
@@ -46,6 +47,12 @@ router.get('/:id', async (req, res) => {
   const student = await Student.findById(req.params.id);
   if (!student) return res.status(404).json({ message: 'Student not found' });
   res.json(student);
+});
+
+router.get('/:id/record', async (req, res) => {
+  const record = await getRecord(req.params.id);
+  if (!record) return res.status(404).json({ message: 'Student not found' });
+  res.json(record);
 });
 
 router.post('/', async (req, res) => {
