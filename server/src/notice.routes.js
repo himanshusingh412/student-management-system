@@ -13,5 +13,11 @@ export function createNoticeRoutes(requireRole) {
     res.status(201).json(await Notice.create({ title, body }));
   });
 
+  router.delete('/:id', requireRole('admin'), async (req, res) => {
+    const notice = await Notice.findByIdAndDelete(req.params.id);
+    if (!notice) return res.status(404).json({ message: 'Notice not found' });
+    res.json({ message: 'Notice deleted' });
+  });
+
   return router;
 }
