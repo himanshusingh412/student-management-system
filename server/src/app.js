@@ -1,6 +1,7 @@
 import path from 'node:path';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
+import helmet from 'helmet';
 import mongoose from 'mongoose';
 import attendanceRoutes from './attendance.routes.js';
 import { createAuth } from './auth.js';
@@ -17,6 +18,8 @@ export function createApp(config) {
 
   // Render puts one proxy in front of the app; needed for correct client IPs
   app.set('trust proxy', 1);
+  // Without this exception, browsers may force https on a local http server
+  app.use(helmet({ contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } } }));
   app.use(express.json());
 
   app.get('/api/health', (req, res) => {
