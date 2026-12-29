@@ -98,8 +98,9 @@ All routes except login and health need an `Authorization: Bearer <token>` heade
 
 ## Deploy
 
-1. Create a free cluster on MongoDB Atlas. Add a database user, allow network access from Render, and copy the connection string.
-2. Push this folder to GitHub as its own repository, so `render.yaml` is at the root.
-3. In Render, choose **New > Blueprint** and select the repository.
-4. Enter `MONGO_URI`, `ADMIN_USERNAME` and a strong `ADMIN_PASSWORD`. Render creates `JWT_SECRET`.
-5. Put the live link at the top of this file.
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/himanshusingh412/student-management-system)
+
+1. Create a free cluster on MongoDB Atlas. Add a database user and copy the connection string. Put a database name such as `sms` before the `?`.
+2. Under Network Access in Atlas, allow the outbound IP addresses that Render lists for the service.
+3. Press the button above and enter `MONGO_URI`, `ADMIN_USERNAME` and a strong `ADMIN_PASSWORD`. Render creates `JWT_SECRET`.
+4. Put the live link at the top of this file.
