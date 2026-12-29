@@ -67,11 +67,6 @@ export default function Students({ onLogout }) {
 
   return (
     <>
-      <header>
-        <h1>Student Management System</h1>
-        <button onClick={onLogout}>Log out</button>
-      </header>
-      <main>
         {stats.length > 0 && (
           <section aria-labelledby="stats-title">
             <h2 id="stats-title">Students by branch</h2>
@@ -160,7 +155,6 @@ export default function Students({ onLogout }) {
             </nav>
           </>
         )}
-      </main>
       {editing && (
         <StudentForm student={editing} onClose={() => setEditing(null)} onSaved={handleSaved} />
       )}

@@ -1,9 +1,14 @@
 import { useState } from 'react';
 import { clearToken, getToken, setToken } from './api.js';
+import Layout from './Layout.jsx';
 import Login from './Login.jsx';
 import Students from './Students.jsx';
+import { useHash } from './useHash.js';
+
+const ADMIN_LINKS = [['students', 'Students']];
 
 export default function App() {
+  const path = useHash() || 'students';
   const [loggedIn, setLoggedIn] = useState(Boolean(getToken()));
 
   function handleLogin(token) {
@@ -16,5 +21,11 @@ export default function App() {
     setLoggedIn(false);
   }
 
-  return loggedIn ? <Students onLogout={handleLogout} /> : <Login onLogin={handleLogin} />;
+  if (!loggedIn) return <Login onLogin={handleLogin} />;
+
+  return (
+    <Layout links={ADMIN_LINKS} path={path} onLogout={handleLogout}>
+      <Students onLogout={handleLogout} />
+    </Layout>
+  );
 }
