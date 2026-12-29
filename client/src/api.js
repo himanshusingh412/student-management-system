@@ -16,9 +16,8 @@ export async function api(path, { method = 'GET', body } = {}) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const error = new Error(data.message || 'Could not reach the server');
-    error.status = res.status;
-    throw error;
+    if (res.status === 401 && token) window.dispatchEvent(new Event('session-expired'));
+    throw new Error(data.message || 'Could not reach the server');
   }
   return data;
 }

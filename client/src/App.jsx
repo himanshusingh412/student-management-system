@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { clearToken, getToken, setToken } from './api.js';
 import Layout from './Layout.jsx';
 import Login from './Login.jsx';
@@ -21,11 +21,16 @@ export default function App() {
     setLoggedIn(false);
   }
 
+  useEffect(() => {
+    window.addEventListener('session-expired', handleLogout);
+    return () => window.removeEventListener('session-expired', handleLogout);
+  }, []);
+
   if (!loggedIn) return <Login onLogin={handleLogin} />;
 
   return (
     <Layout links={ADMIN_LINKS} path={path} onLogout={handleLogout}>
-      <Students onLogout={handleLogout} />
+      <Students />
     </Layout>
   );
 }

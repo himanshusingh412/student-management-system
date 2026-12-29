@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from './api.js';
 import StudentForm, { BRANCHES } from './StudentForm.jsx';
 
-export default function Students({ onLogout }) {
+export default function Students() {
   const [search, setSearch] = useState('');
   const [branch, setBranch] = useState('');
   const [page, setPage] = useState(1);
@@ -12,11 +12,6 @@ export default function Students({ onLogout }) {
   const [deletingId, setDeletingId] = useState(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
-
-  const handleError = useCallback((err) => {
-    if (err.status === 401) onLogout();
-    else setError(err.message);
-  }, [onLogout]);
 
   const load = useCallback(async (isCurrent = () => true) => {
     try {
@@ -32,9 +27,9 @@ export default function Students({ onLogout }) {
       // Deleting the last row of a page leaves it empty, so step back
       if (page > list.pages) setPage(list.pages);
     } catch (err) {
-      if (isCurrent()) handleError(err);
+      if (isCurrent()) setError(err.message);
     }
-  }, [search, branch, page, handleError]);
+  }, [search, branch, page]);
 
   // Wait for a pause in typing, and ignore replies to older searches
   useEffect(() => {
@@ -59,7 +54,7 @@ export default function Students({ onLogout }) {
       setNotice(`${student.name} was deleted`);
       load();
     } catch (err) {
-      handleError(err);
+      setError(err.message);
     }
   }
 
