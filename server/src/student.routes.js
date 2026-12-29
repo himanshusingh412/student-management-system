@@ -6,6 +6,11 @@ import { getRecord } from './record.js';
 import { Student } from './student.model.js';
 
 const PAGE_SIZE = 10;
+const SORTS = {
+  rollNo: { rollNo: 1 },
+  name: { name: 1, rollNo: 1 },
+  cgpa: { cgpa: -1, rollNo: 1 },
+};
 const router = Router();
 
 function pickFields(body) {
@@ -32,9 +37,10 @@ function buildFilter({ branch, semester, search }) {
 router.get('/', async (req, res) => {
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
   const filter = buildFilter(req.query);
+  const sort = Object.hasOwn(SORTS, req.query.sort) ? SORTS[req.query.sort] : SORTS.rollNo;
 
   const [students, total] = await Promise.all([
-    Student.find(filter).sort({ rollNo: 1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE),
+    Student.find(filter).sort(sort).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE),
     Student.countDocuments(filter),
   ]);
   res.json({ students, total, page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) });

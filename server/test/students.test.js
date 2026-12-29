@@ -65,3 +65,14 @@ test('exports the filtered students as CSV', async () => {
   assert.equal(data.trim().split('\r\n').length, 2);
   assert.match(data, /"IT1"/);
 });
+
+test('sorts by name or by highest CGPA', async () => {
+  await Student.create([
+    { ...sample, rollNo: 'a1', name: 'Zoya', cgpa: 9 },
+    { ...sample, rollNo: 'a2', name: 'Amit', cgpa: 7 },
+  ]);
+  const names = async (sort) => (await api(`/students?sort=${sort}`)).data.students.map((s) => s.name);
+  assert.deepEqual(await names('name'), ['Amit', 'Zoya']);
+  assert.deepEqual(await names('cgpa'), ['Zoya', 'Amit']);
+  assert.deepEqual(await names('constructor'), ['Zoya', 'Amit']);
+});
