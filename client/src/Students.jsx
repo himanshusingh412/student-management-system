@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from './api.js';
+import { api, download } from './api.js';
 import StudentForm, { BRANCHES } from './StudentForm.jsx';
 
 export default function Students() {
@@ -60,6 +60,14 @@ export default function Students() {
     }
   }
 
+  async function handleExport() {
+    try {
+      await download(`/students/export?${new URLSearchParams({ search, branch, semester })}`, 'students.csv');
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   const filtering = search.trim() || branch || semester;
 
   return (
@@ -113,6 +121,7 @@ export default function Students() {
               <option value="cgpa">Highest CGPA</option>
             </select>
           </label>
+          <button disabled={!result?.total} onClick={handleExport}>Export CSV</button>
           <button className="primary" onClick={() => setEditing({})}>Add student</button>
         </div>
 
